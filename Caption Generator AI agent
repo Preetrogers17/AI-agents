@@ -1,0 +1,42 @@
+import streamlit as st
+import google.generativeai as genai
+
+# --- Gemini API Setup ---
+API_KEY =  # Apna API key daalna
+genai.configure(api_key=API_KEY)
+model = genai.GenerativeModel("gemini-1.5-flash")
+
+# --- Caption Generator Function ---
+def generate_caption(platform, topic):
+    prompt = f"""
+    You are a Social Media marketer who analyzes new trends on caption hashtag for social media platforms like Linkedin, Instagram, Twitter, etc.
+    The user wants a caption for **{platform}**.
+    The post is about: **{topic}**.
+    Based on latest trends and how captions can make the post go viral, generate a catchy caption with hashtags.
+    """
+    response = model.generate_content(prompt)
+    return response.text
+
+# --- Streamlit App ---
+st.set_page_config(page_title="AI Caption Agent", page_icon="🤖", layout="centered")
+
+st.title("🤖 AI Caption Generator")
+st.write("Generate trending captions & hashtags for your social media posts.")
+
+# Sidebar (Agent style)
+st.sidebar.header("🛠️ Your Post Details")
+platform = st.sidebar.selectbox("Choose Platform", ["Instagram", "LinkedIn", "Twitter", "Facebook"])
+topic = st.sidebar.text_area("What is the post about?", placeholder="e.g., My new Machine Learning project...")
+
+if st.sidebar.button("✨ Generate Caption"):
+    if topic.strip() == "":
+        st.warning("⚠️ Please enter a topic first!")
+    else:
+        with st.spinner("AI is creating your viral caption... 🚀"):
+            caption = generate_caption(platform, topic)
+        st.success("✅ Caption Generated!")
+        st.write("### 📌 Your Caption:")
+        st.write(caption)
+
+        # Copy feature
+        st.code(caption, language="markdown")
