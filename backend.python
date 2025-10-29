@@ -1,7 +1,7 @@
 import google.generativeai as genai
 
 # 🔑 Gemini API config
-genai.configure(api_key="AIzaSyD8PTdbjCWuXBSZz4Sd_IN8_MGycMTesvI ")
+genai.configure(api_key=APi")
 model = genai.GenerativeModel("gemini-2.5-flash")
 
 # Function to calculate BMI
@@ -67,4 +67,5 @@ def fitness_assistant():
     print(response.text)
 
 # Run the assistant
+
 fitness_assistant()
