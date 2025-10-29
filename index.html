@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FitMate AI — Frontend Demo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<style>
+  :root{
+    --bg:#0f1724; --card:#0b1220; --accent1:#06b6d4; --accent2:#34d399;
+    --glass: rgba(255,255,255,0.03);
+    --muted: #94a3b8;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    background: linear-gradient(180deg,#071024 0%, #081226 40%, #051023 100%);
+    color:#e6eef8;
+    display:flex; align-items:center; justify-content:center;
+    padding:28px;
+  }
+  .container{
+    width:100%; max-width:1000px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px; padding:22px; box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+    display:grid; grid-template-columns: 420px 1fr; gap:18px;
+  }
+  header{grid-column:1/-1; display:flex; align-items:center; gap:12px}
+  .logo{
+    width:56px; height:56px; border-radius:12px; background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; color:#022;
+    box-shadow:0 6px 18px rgba(6,11,23,0.6);
+  }
+  h1{margin:0; font-size:20px}
+  p.lead{margin:0; color:var(--muted); font-size:13px}
+
+  /* form card */
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.01));
+    padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.02);
+  }
+  label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
+  .row{display:flex; gap:10px}
+  input[type="number"], select, input[type="text"]{
+    width:100%; padding:10px 12px; border-radius:8px; background:var(--glass); border:1px solid rgba(255,255,255,0.03); color:inherit;
+    outline:none; font-size:14px;
+  }
+  .small{font-size:12px; color:var(--muted); margin-top:8px}
+  .btn{
+    display:inline-flex; gap:8px; align-items:center; padding:10px 14px; border-radius:10px; cursor:pointer;
+    background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:#032020; font-weight:700; border:none;
+  }
+  .muted-btn{background:transparent; border:1px solid rgba(255,255,255,0.03); color:var(--muted); padding:9px 12px; border-radius:8px; cursor:pointer}
+  .result-area{display:flex; flex-direction:column; gap:12px; height:100%}
+
+  .bmi {
+    display:flex; gap:12px; align-items:center; justify-content:space-between; padding:10px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .bmi .big{font-size:26px; font-weight:800}
+  .chip{padding:6px 10px; border-radius:999px; background:rgba(255,255,255,0.02); color:var(--muted); font-size:13px}
+
+  textarea{width:100%; min-height:140px; padding:12px; border-radius:10px; resize:vertical; background:rgba(0,0,0,0.2); color:inherit; border:1px solid rgba(255,255,255,0.03)}
+  pre.sim{white-space:pre-wrap; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02)); padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.02); max-height:360px; overflow:auto}
+
+  footer{grid-column:1/-1; display:flex; gap:10px; justify-content:flex-end; align-items:center}
+  .note{font-size:12px; color:var(--muted)}
+  @media (max-width:960px){
+    .container{grid-template-columns:1fr; padding:14px}
+  }
+</style>
+</head>
+<body>
+  <div class="container" role="main">
+    <header>
+      <div class="logo">FM</div>
+      <div>
+        <h1>FitMate AI — Frontend Demo</h1>
+        <p class="lead">Enter your details → get a BMI, a ready-to-send Gemini prompt, and a demo generated plan.</p>
+      </div>
+    </header>
+
+    <!-- Left: form -->
+    <div class="card" aria-labelledby="form-title">
+      <h3 id="form-title">Your details</h3>
+      <div style="height:10px"></div>
+
+      <label>Weight (kg)</label>
+      <input id="weight" type="number" step="0.1" min="10" value="73.65" />
+
+      <div style="height:8px"></div>
+      <label>Height (meters)</label>
+      <input id="height" type="number" step="0.01" min="0.8" value="1.70" />
+
+      <div style="height:8px"></div>
+      <label>Age</label>
+      <input id="age" type="number" min="10" max="100" value="21" />
+
+      <div style="height:8px"></div>
+      <label>Goal</label>
+      <select id="goal">
+        <option value="1">Gain weight (muscle)</option>
+        <option value="2">Lose fat</option>
+        <option value="3" selected>Stay fit</option>
+      </select>
+
+      <div style="height:8px"></div>
+      <label>Workout mode</label>
+      <select id="workout">
+        <option value="1">Gym</option>
+        <option value="2">Home workout</option>
+        <option value="3" selected>Simple cardio</option>
+      </select>
+
+      <div style="height:10px"></div>
+      <div style="display:flex; gap:8px; align-items:center">
+        <button class="btn" id="generateBtn">Generate plan</button>
+        <button class="muted-btn" id="simulateBtn">Simulate (no API)</button>
+        <button class="muted-btn" id="copyPromptBtn">Copy Prompt</button>
+      </div>
+
+      <div style="height:12px"></div>
+      <div class="small">Tip: To use actual Gemini, host a tiny backend to keep your API key secret. Frontend-only requests will expose your key — not recommended.</div>
+    </div>
+
+    <!-- Right: results -->
+    <div class="card result-area" aria-live="polite">
+      <div>
+        <div class="bmi">
+          <div>
+            <div style="display:flex; gap:8px; align-items:center">
+              <div class="big" id="bmiValue">—</div>
+              <div class="chip" id="bmiCategory">—</div>
+            </div>
+            <div class="small" id="bmiText">Enter values & click Generate</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small">Goal</div>
+            <div style="font-weight:700" id="displayGoal">Stay fit</div>
+          </div>
+        </div>
+
+        <div style="height:14px"></div>
+        <h4>Generated Prompt (send to Gemini)</h4>
+        <textarea id="promptArea" readonly></textarea>
+        <div style="height:8px"></div>
+
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px">
+          <button class="muted-btn" id="downloadPrompt">Download Prompt</button>
+          <button class="muted-btn" id="clearBtn">Clear</button>
+        </div>
+
+        <h4>AI Response (demo)</h4>
+        <pre class="sim" id="aiResponse">No response yet. Click "Simulate (no API)" or "Generate plan" to create a demo output.</pre>
+      </div>
+
+      <footer>
+        <div class="note">Local demo • No API key used. Want a secure deployed version? I can give backend code next.</div>
+      </footer>
+    </div>
+  </div>
+
+<script>
+  // Utility functions
+  function calculateBMI(weight, height){
+    return weight / (height * height);
+  }
+  function bmiCategory(bmi){
+    if(bmi < 18.5) return "Underweight";
+    if(bmi < 25) return "Normal weight";
+    if(bmi < 30) return "Overweight";
+    return "Obese";
+  }
+
+  // Elements
+  const weightEl = document.getElementById('weight');
+  const heightEl = document.getElementById('height');
+  const ageEl = document.getElementById('age');
+  const goalEl = document.getElementById('goal');
+  const workoutEl = document.getElementById('workout');
+
+  const bmiValueEl = document.getElementById('bmiValue');
+  const bmiCatEl = document.getElementById('bmiCategory');
+  const bmiTextEl = document.getElementById('bmiText');
+  const displayGoalEl = document.getElementById('displayGoal');
+
+  const promptArea = document.getElementById('promptArea');
+  const aiResponse = document.getElementById('aiResponse');
+
+  // Build prompt function
+  function buildPrompt(data){
+    const goalText = data.goal === "1" ? "Gain weight (muscle)" : data.goal === "2" ? "Lose fat" : "Stay fit";
+    const workoutText = data.workout === "1" ? "Gym" : data.workout === "2" ? "Home workout" : "Simple cardio";
+
+    return `
+You are a highly experienced fitness doctor and nutritionist.
+User details:
+- Weight: ${data.weight} kg
+- Height: ${data.height} m
+- Age: ${data.age}
+- BMI: ${data.bmi.toFixed(2)}
+Goal: ${goalText}
+Workout mode: ${workoutText}
+
+Based on these details, provide:
+1) A complete workout plan (exercise names, sets, reps, rest times) tailored to the user's goal and workout mode. Include beginner/intermediate/advanced variants when useful.
+2) A budget-friendly 7-day diet plan with approximate calories & macro guidance, focusing on the user's goal.
+3) Short weekly progression tips and two sample meal recipes.
+4) A brief safety/warmup/cooldown note and recommended frequency.
+
+Give the output in clear sections and a final concise summary (3 bullet points).
+`.trim();
+  }
+
+  // Update UI based on inputs
+  function updateSummary(){
+    const weight = parseFloat(weightEl.value) || 0;
+    const height = parseFloat(heightEl.value) || 1;
+    const age = parseInt(ageEl.value) || 18;
+    const bmi = calculateBMI(weight, height);
+    const category = bmiCategory(bmi);
+
+    bmiValueEl.textContent = bmi ? bmi.toFixed(2) : '—';
+    bmiCatEl.textContent = category;
+    bmiTextEl.textContent = `Age ${age} • ${weight}kg • ${height}m`;
+    displayGoalEl.textContent = goalEl.options[goalEl.selectedIndex].text;
+
+    const prompt = buildPrompt({weight, height, age, bmi, goal:goalEl.value, workout:workoutEl.value});
+    promptArea.value = prompt;
+  }
+
+  // Simulated response generator (local)
+  function simulateResponse(){
+    const weight = parseFloat(weightEl.value) || 70;
+    const height = parseFloat(heightEl.value) || 1.7;
+    const age = parseInt(ageEl.value) || 21;
+    const bmi = calculateBMI(weight, height);
+    const goalText = goalEl.options[goalEl.selectedIndex].text;
+    const workoutText = workoutEl.options[workoutEl.selectedIndex].text;
+
+    // Lightweight demo — concise and helpful
+    const response = [
+      `Personalized plan for a ${age}-year-old, ${weight}kg, ${height}m (BMI ${bmi.toFixed(2)}) — Goal: ${goalText}, Mode: ${workoutText}`,
+      '',
+      'WORKOUT PLAN (4 days/week):',
+      '- Day 1 — Upper Body (Gym style): Bench press 3x8, Seated row 3x8, Overhead press 3x10, Plank 3x 30-45s.',
+      '- Day 2 — Lower Body: Squats 4x6-8, Romanian deadlift 3x8, Lunges 3x10 each leg, Calf raises 3x15.',
+      '- Day 3 — Active rest / cardio: 30–40 min brisk walk or cycling.',
+      '- Day 4 — Full body (Home): Push-ups 4x12, Dumbbell rows 4x10 each, Goblet squats 3x12, Leg raises 3x12.',
+      '',
+      'DIET (Budget-friendly 7-day outline):',
+      '- Breakfasts: Oats + milk + banana + spoon peanut butter (good protein + carbs).',
+      '- Lunches: Rice/roti with dal + seasonal veg + 100–150g chicken or paneer. (Economical & balanced)',
+      '- Snacks: Boiled eggs, roasted chana, fruit.',
+      '- Dinners: Lighter — soup + chapati + salad or khichdi with curd.',
+      '',
+      'SAMPLE RECIPES:',
+      '1) High-protein peanut oats: oats+milk+1 scoop milk powder/pea protein+1 tbsp peanut butter+banana.',
+      '2) Simple chicken stir-fry: chicken + onion + tomato + basic spices + steamed rice.',
+      '',
+      'PROGRESSION & SAFETY:',
+      '- Increase load by ~5% every 2 weeks or add 1–2 reps per set.',
+      '- Warm up 8–10 min; cool down and stretch 5–8 min.',
+      '',
+      'SUMMARY:',
+      '- Follow 3–4 strength sessions/week + 1–2 cardio / active rest days.',
+      '- Eat slightly above maintenance for muscle gain; slightly below for fat loss (track portions).',
+      '- Prioritize sleep and progressive overload; adjust after 4 weeks.'
+    ].join('\n');
+
+    aiResponse.textContent = response;
+  }
+
+  // Event listeners
+  document.getElementById('generateBtn').addEventListener('click', () => {
+    updateSummary();
+    // The UI builds and shows the prompt. We intentionally do NOT call any remote API here (frontend-only).
+    aiResponse.textContent = "Prompt ready — copy it and send to your secure backend / Gemini playground to get live AI output.\n\n(Or click Simulate to see a demo response.)";
+  });
+
+  document.getElementById('simulateBtn').addEventListener('click', () => {
+    updateSummary();
+    simulateResponse();
+  });
+
+  document.getElementById('copyPromptBtn').addEventListener('click', async () => {
+    updateSummary();
+    try{
+      await navigator.clipboard.writeText(promptArea.value);
+      alert('Prompt copied to clipboard ✅\nPaste it into your secure backend or Gemini playground.');
+    }catch(e){
+      alert('Could not copy automatically — select the prompt and copy manually.');
+    }
+  });
+
+  document.getElementById('downloadPrompt').addEventListener('click', () => {
+    updateSummary();
+    const blob = new Blob([promptArea.value], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'gemini_prompt.txt'; document.body.appendChild(a); a.click();
+    a.remove(); URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', ()=> {
+    aiResponse.textContent = "No response yet. Click \"Simulate (no API)\" or \"Generate plan\" to create a demo output.";
+  });
+
+  // Live update when inputs change
+  [weightEl,heightEl,ageEl,goalEl,workoutEl].forEach(el => {
+    el.addEventListener('input', updateSummary);
+  });
+
+  // Initial render
+  updateSummary();
+</script>
+</body>
+</html>
