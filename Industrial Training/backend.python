@@ -1,0 +1,76 @@
+from flask import Flask, render_template, request
+import google.generativeai as genai
+import os
+
+app = Flask(__name__)
+
+# 🔑 Configure Gemini
+genai.configure(api_key="AIzaSyC3xs76OqkQvAm3dZo_HUaAlrpPMpvhaQM")
+model = genai.GenerativeModel("gemini-2.5-flash-lite")
+
+def calculate_bmi(weight_kg, height_m):
+    return weight_kg / (height_m ** 2)
+
+@app.route("/")
+def home():
+    return render_template("2.html")
+
+@app.route("/generate_plan", methods=["POST"])
+def generate_plan():
+    # Collect data from form
+    name = request.form["name"].strip()
+    age = int(request.form["age"])
+    height_cm = float(request.form["height"])
+    weight = float(request.form["weight"])
+    goal = request.form["goal"]
+
+    # Calculate BMI
+    height_m = height_cm / 100
+    bmi = calculate_bmi(weight, height_m)
+
+    # Goal mapping
+    goal_text = {
+        "fat_loss": "Lose fat",
+        "muscle_gain": "Gain muscle",
+        "maintenance": "Maintain fitness"
+    }[goal]
+
+    # AI Prompt
+    prompt = f"""
+    You are a professional fitness coach and nutritionist.
+    User details:
+    - Name: {name}
+    - Weight: {weight} kg
+    - Height: {height_m:.2f} m
+    - Age: {age}
+    - BMI: {bmi:.2f}
+    - Goal: {goal_text}
+
+    Based on this data:
+    1. Provide a detailed workout plan (sets, reps, frequency).
+    2. Provide a simple, affordable diet plan suited to this user’s BMI and goal.
+    """
+
+    # Generate plan using Gemini
+    response = model.generate_content(prompt)
+    plan_text = response.text if response.text else "Sorry, something went wrong."
+
+    # 📝 Save the plan in a file named after the user
+    # Clean the name for filename safety
+    safe_name = "".join(c for c in name if c.isalnum() or c in (" ", "_", "-")).strip()
+    filename = f"{safe_name}.txt"
+
+    # Create folder if not exists
+    output_dir = "plans"
+    os.makedirs(output_dir, exist_ok=True)
+
+    # Save file
+    filepath = os.path.join(output_dir, filename)
+    with open(filepath, "w", encoding="utf-8") as f:
+        f.write(plan_text)
+
+    # Return plan to webpage
+    return render_template("2.html", plan=plan_text, filename=filename)
+
+if __name__ == "__main__":
+    app.run(debug=True)
